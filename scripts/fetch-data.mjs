@@ -47,7 +47,13 @@ function mapModel(m) {
   const cost = m.artificial_analysis_intelligence_index_cost ?? {};
   const costPerTask = num(cost.cost_per_task?.total_cost) ?? num(cost.cost_per_task);
   const speed =
-    num(m.median_output_tokens_per_second) ??
+    // 2026-12-10 から performance 系フィールドは performance_v3 へ移行する
+    // （Artificial Analysis からのメール 2026-11-14）。旧 performance は
+    // 12/10 以降は空になるので、v3 を先に見る。v3 の速度は mean_* で、
+    // median_* は存在しない（.scratch の実レスポンス 741件で確認：
+    // mean 400件、median 0件）。旧パッチは median を読んでいたため
+    // 12/10 以降は全モデルの speed が null になっていた。
+    num(m.performance_v3?.mean_output_tokens_per_second) ??
     num(m.performance?.median_output_tokens_per_second) ??
     null;
   return {
